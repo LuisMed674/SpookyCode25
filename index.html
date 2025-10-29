@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Game - 5 Lives</title>
+  <link href="style.css" rel="stylesheet" type="text/css">
+
+</head>
+
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎯 Quiz Challenge</h1>
+  </div>
+
+  <div id="gameScreen">
+    <div class="stats">
+      <div class="lives">
+        <span>Lives:</span>
+        <span id="livesDisplay"></span>
+      </div>
+      <div class="progress">
+        Question <span id="currentQuestion">1</span> / <span id="totalQuestions">10</span>
+      </div>
+      <div class="score">
+        Score: <span id="scoreDisplay">0</span>
+      </div>
+    </div>
+
+    <div class="question-container">
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+    </div>
+
+    <button class="next-btn" id="nextBtn">Next Question →</button>
+  </div>
+
+  <div class="result-screen" id="resultScreen">
+    <div class="result-title" id="resultEmoji"></div>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="final-score" id="finalScore"></div>
+    <button class="restart-btn" onclick="restartQuiz()">Play Again</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      question: "What color is the Skeleton",
+      answers: ["James Early", "Green", "Paris", "Lebron James"],
+      correct: 1
+    },
+    {
+      question: "What is the hex code of the skeleton",
+      answers: ["890ac3", "37eb34", "78hgba", "6 sides(en)"],
+      correct: 1
+    },
+    {
+      question: "What year is the bite????",
+      answers: ["'87", "'67", "SIX SEVEN", "'69"],
+      correct: 0
+    },
+    {
+      question: "Allegedly, How is the skeleton feelin",
+      answers: ["Dead", "Fine", "Not Dead", "Actually Dead"],
+      correct: 1
+    },
+    {
+      question: "What is 187*62/50+7",
+      answers: ["idk", "67", "who cares", "172.786"],
+      correct: 1
+    },
+    {
+      question: "Did you pick 67 last question",
+      answers: ["Yes", "I'm Sorry", "67", "1946"],
+      correct: 2
+    },
+    {
+      question: "Where did Landon hide the body???",
+      answers: ["Doug's Office", "In the 2nd drawer in the back office like area of the CS Lounge", "September", "67"],
+      correct: 1
+    },
+    {
+      question: "A donde estas la biblioteca?",
+      answers: ["Skelton", "Green", "Freddy Fazbear", "Boo"],
+      correct: 1
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let lives = 5;
+  let score = 0;
+  let answered = false;
+
+  function init() {
+    currentQuestionIndex = 0;
+    lives = 5;
+    score = 0;
+    answered = false;
+    updateDisplay();
+    loadQuestion();
+  }
+
+  function updateDisplay() {
+    document.getElementById('livesDisplay').innerHTML = '❤️'.repeat(lives);
+    document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+    document.getElementById('totalQuestions').textContent = questions.length;
+    document.getElementById('scoreDisplay').textContent = score;
+  }
+
+  function loadQuestion() {
+    answered = false;
+    const question = questions[currentQuestionIndex];
+    document.getElementById('question').textContent = question.question;
+
+    const answersContainer = document.getElementById('answers');
+    answersContainer.innerHTML = '';
+
+    question.answers.forEach((answer, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = answer;
+      btn.onclick = () => checkAnswer(index);
+      answersContainer.appendChild(btn);
+    });
+
+    document.getElementById('nextBtn').classList.remove('show');
+  }
+
+  function checkAnswer(selectedIndex) {
+    if (answered) return;
+    answered = true;
+
+    const question = questions[currentQuestionIndex];
+    const buttons = document.querySelectorAll('.answer-btn');
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (selectedIndex === question.correct) {
+      buttons[selectedIndex].classList.add('correct');
+      score += 10;
+      updateDisplay();
+    } else {
+      buttons[selectedIndex].classList.add('wrong');
+      buttons[question.correct].classList.add('correct');
+      lives--;
+      updateDisplay();
+
+      if (lives === 0) {
+        setTimeout(() => showResults(false), 1500);
+        return;
+      }
+    }
+
+    if (currentQuestionIndex < questions.length - 1) {
+      document.getElementById('nextBtn').classList.add('show');
+    } else {
+      setTimeout(() => showResults(true), 1500);
+    }
+  }
+
+  function nextQuestion() {
+    currentQuestionIndex++;
+    loadQuestion();
+    updateDisplay();
+  }
+
+  function showResults(completed) {
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('resultScreen').classList.add('show');
+
+    const resultEmoji = document.getElementById('resultEmoji');
+    const resultMessage = document.getElementById('resultMessage');
+    const finalScore = document.getElementById('finalScore');
+
+    if (!completed) {
+      resultEmoji.textContent = '💔';
+      resultEmoji.className = 'result-title game-over';
+      resultMessage.textContent = 'Game Over! Get a Job.';
+      window.open("https://www.linkedin.com/feed/", "_blank");
+      window.open("https://www.youtube.com/watch?v=pcwLin54JcE", "_blank");
+    } else if (lives === 5) {
+      resultEmoji.textContent = '🏆';
+      resultEmoji.className = 'result-title victory';
+      resultMessage.textContent = 'Perfect! You answered all questions without losing a life!';
+    } else {
+      resultEmoji.textContent = '🎉';
+      resultEmoji.className = 'result-title victory';
+      resultMessage.textContent = 'Congratulations! You completed the quiz!';
+    }
+
+    finalScore.textContent = `Final Score: ${score} / ${questions.length * 10}`;
+  }
+
+  function restartQuiz() {
+    document.getElementById('gameScreen').style.display = 'block';
+    document.getElementById('resultScreen').classList.remove('show');
+    init();
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+  // Initialize the quiz
+  init();
+</script>
+</body>
+</html>
